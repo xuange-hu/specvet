@@ -1,5 +1,10 @@
 # specvet · 中文说明
 
+[![tests](https://img.shields.io/badge/tests-307-brightgreen)](https://github.com/xuange-hu/specvet/actions)
+[![python](https://img.shields.io/badge/python-3.10%2B-blue)](https://www.python.org/)
+[![license](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+[![deps](https://img.shields.io/badge/runtime%20dependencies-0-brightgreen)](https://github.com/xuange-hu/specvet/blob/main/pyproject.toml)
+
 [English README](README.md) · OpenAPI / Swagger 的**安全**审查（不是风格检查）。
 
 **一句话**：某个 path 的 GET 有认证、DELETE 没有——单看任意一条都合规，
