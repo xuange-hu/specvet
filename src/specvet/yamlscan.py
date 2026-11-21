@@ -293,7 +293,7 @@ class _Parser:
             elif rest:
                 out[key] = self._value(rest, line)
             else:
-                child = self._child(indent)
+                child = self._child(indent, allow_same_indent_seq=True)
                 out[key] = child if child is not None else None
             out.klines[key] = line
             out.line = out.line or line
@@ -340,6 +340,11 @@ class _Parser:
                     item = self.parse_map(child_indent)
                 else:
                     item = self._value(rest.strip(), line)
+                    # 纯标量项同样要入列表。只记行号不 append，会让
+                    # `enum:` / `required:` / `tags:` / `schemes:` 这些
+                    # 只写标量的块序列全部变成空列表 —— 规则拿到的输入
+                    # 是空数组，于是"没发现问题"，而真实值就在文件里。
+                    out.append(item)
                     out.ilines[idx] = line
                     out.line = out.line or line
                     idx += 1
@@ -350,15 +355,26 @@ class _Parser:
             idx += 1
         return out
 
-    def _child(self, parent_indent: int) -> Any:
+    def _child(self, parent_indent: int, allow_same_indent_seq: bool = False) -> Any:
         """Parse the block nested under a ``key:`` line."""
         cur = self._cur()
         if cur is None:
             return None
         ind, content = cur
-        if ind <= parent_indent:
+        is_seq = content == "-" or content.startswith("- ")
+        if ind < parent_indent:
             return None
-        if content == "-" or content.startswith("- "):
+        if ind == parent_indent:
+            # YAML 允许块序列与父键同缩进：`schemes:\n- http`。
+            # 旧实现一律返回 None，于是 `schemes` 变空列表、loader 补上
+            # 默认的 https，一个明文 HTTP 的 API 被判定"安全"；
+            # 更糟的是 `-` 行会让 parse_map 的循环直接 break，
+            # 其后的 `paths` 整段消失（报告里表现为 "0 operations"）。
+            # 只在 `key:` 取值位置开放；`-` 自身子节点仍必须更深。
+            if allow_same_indent_seq and is_seq:
+                return self.parse_seq(ind)
+            return None
+        if is_seq:
             return self.parse_seq(ind)
         if _split_key(content) is not None:
             return self.parse_map(ind)

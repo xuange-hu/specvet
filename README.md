@@ -2,7 +2,7 @@
 
 [中文说明 / Chinese README](README_CN.md)
 
-[![tests](https://img.shields.io/badge/tests-307%20passing-brightgreen)](https://github.com/xuange-hu/specvet/actions/workflows/ci.yml)
+[![tests](https://img.shields.io/badge/tests-312%20passing-brightgreen)](https://github.com/xuange-hu/specvet/actions/workflows/ci.yml)
 [![python](https://img.shields.io/badge/python-3.10%20%7C%203.11%20%7C%203.12%20%7C%203.13-blue)](https://www.python.org/)
 [![dependencies](https://img.shields.io/badge/dependencies-0-brightgreen)](https://github.com/xuange-hu/specvet/blob/main/pyproject.toml)
 [![rules](https://img.shields.io/badge/rules-36%20%2F%20OWASP%20API%20Top%2010-orange)](https://github.com/xuange-hu/specvet/blob/main/src/specvet/rules.py)
@@ -225,7 +225,7 @@ environment.
 
 ```bash
 git clone https://github.com/xuange-hu/specvet && cd specvet
-pytest -q                       # 307 tests
+pytest -q                       # 312 tests
 ruff check .
 ```
 
