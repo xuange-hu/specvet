@@ -147,7 +147,16 @@ def _pointer_lookup(root: Any, pointer: str) -> Any:
         if isinstance(cur, dict):
             cur = cur.get(token)
         elif isinstance(cur, list) and token.isdigit():
-            cur = cur[int(token)]
+            # A spec we are auditing is untrusted input. `#/paths/~1a/get/
+            # parameters/99` names an index past the end of a real array, and
+            # `cur[int(token)]` raised IndexError out of the whole review --
+            # one malformed $ref from a contributor was enough to stop the
+            # audit of every document in the batch.
+            index = int(token)
+            if 0 <= index < len(cur):
+                cur = cur[index]
+            else:
+                return None
         else:
             return None
     return cur

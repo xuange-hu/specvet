@@ -180,6 +180,17 @@ def test_resolve_ref_does_not_recurse_forever_on_a_self_reference():
     scan(body)  # must not raise or hang
 
 
+def test_a_ref_to_a_missing_array_index_does_not_crash_the_scan():
+    """`$ref: '#/paths/~1a/get/parameters/99'` indexed past the end of a real
+    list. IndexError escaped as a traceback and stopped the whole review --
+    a malformed ref from an untrusted spec is a denial of your own audit."""
+    from specvet.rules import _pointer_lookup
+
+    root = {"paths": {"/a": {"get": {"parameters": [{"name": "q"}]}}}}
+    assert _pointer_lookup(root, "paths/~1a/get/parameters/99") is None
+    assert _pointer_lookup(root, "paths/~1a/get/parameters/0") == {"name": "q"}
+
+
 def test_findings_carry_a_pointer_and_a_line():
     body = "paths:\n  /x:\n    get:\n      responses:\n        '200': {description: ok}\n"
     report = scan(body)
