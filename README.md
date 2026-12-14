@@ -174,10 +174,14 @@ accepted risk is visible in the command, not buried in a comment.
 
 ### CI
 
+> **Not on PyPI yet.** The commands below install the `v1` tag straight from
+> git; the name on PyPI is reserved but nothing is published there. `pip
+> install specvet` would 404 today.
+
 ```yaml
 - name: Audit the API contract
   run: |
-    pip install specvet
+    pip install "specvet @ git+https://github.com/xuange-hu/specvet@v1"
     specvet scan . --fail-on high --format sarif -o specvet.sarif
 - uses: github/codeql-action/upload-sarif@v3
   with:
@@ -198,7 +202,7 @@ generated, no filesystem round trip), `specvet_rules`, `specvet_explain`,
 
 ```bash
 uvx --from specvet specvet --version
-pip install specvet
+pip install "specvet @ git+https://github.com/xuange-hu/specvet@v1"
 git clone https://github.com/xuange-hu/specvet && cd specvet && pip install -e .
 ```
 
