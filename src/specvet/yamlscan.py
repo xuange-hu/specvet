@@ -136,7 +136,7 @@ def _unquote(text: str) -> str:
     return text
 
 
-def _flow_scalar(token: str) -> Any:
+def _flow_scalar(token: str, depth: int = 0) -> Any:
     token = token.strip()
     if token in ("", "~", "null", "Null", "NULL"):
         return None
@@ -147,7 +147,7 @@ def _flow_scalar(token: str) -> Any:
     if len(token) >= 2 and token[0] == token[-1] and token[0] in "\"'":
         return _unquote(token)
     if token.startswith(("[", "{")):
-        return _flow(token)
+        return _flow(token, depth + 1)
     try:
         return int(token)
     except ValueError:
@@ -190,12 +190,19 @@ def _split_flow(body: str) -> list[str]:
     return [p.strip() for p in parts]
 
 
-def _flow(text: str) -> Any:
+def _flow(text: str, depth: int = 0) -> Any:
+    # A spec is untrusted input; an unbalanced flow opener (`key: [see`
+    # or a pathological `[[[[...`) otherwise ping-pongs _flow/_flow_scalar
+    # until the interpreter's recursion limit fires a RecursionError that
+    # escapes the scanner as a crash. Cap the nesting and raise ValueError,
+    # which load_text converts into a LoadError.
+    if depth > 64:
+        raise ValueError("flow collection nested too deep")
     text = text.strip()
     if text.startswith("[") and text.endswith("]"):
         out = L()
         for i, part in enumerate(_split_flow(text[1:-1])):
-            out.append(_flow_scalar(part))
+            out.append(_flow_scalar(part, depth + 1))
             out.ilines[i] = 0
         return out
     if text.startswith("{") and text.endswith("}"):
@@ -206,7 +213,7 @@ def _flow(text: str) -> Any:
                 continue
             key, rest = kv
             key = _unquote(key)
-            value = _flow_scalar(rest) if rest else None
+            value = _flow_scalar(rest, depth + 1) if rest else None
             if isinstance(value, str) and not isinstance(value, S):
                 value = S(value)
             out[key] = value
