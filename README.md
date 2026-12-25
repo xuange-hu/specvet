@@ -231,7 +231,7 @@ environment.
 
 ```bash
 git clone https://github.com/xuange-hu/specvet && cd specvet
-pytest -q                       # 312 tests
+pytest -q                       # 313 tests
 ruff check .
 ```
 
